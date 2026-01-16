@@ -1,0 +1,198 @@
+security_lab@securitylab:~$ sudo iptables -L -n -v
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+
+Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+
+Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+security_lab@securitylab:~$ cd ~
+mkdir basic-packet-filtering-firewall
+cd basic-packet-filtering-firewall
+security_lab@securitylab:~/basic-packet-filtering-firewall$ pwd
+/home/security_lab/basic-packet-filtering-firewall
+security_lab@securitylab:~/basic-packet-filtering-firewall$ mkdir screenshots
+touch README.md firewall-setup.sh test-firewall.sh firewall.rules .gitignore
+security_lab@securitylab:~/basic-packet-filtering-firewall$ ls
+firewall.rules  firewall-setup.sh  README.md  screenshots  test-firewall.sh
+security_lab@securitylab:~/basic-packet-filtering-firewall$ nano firewall-setup.sh
+security_lab@securitylab:~/basic-packet-filtering-firewall$ nano test-firewall.sh
+security_lab@securitylab:~/basic-packet-filtering-firewall$ nano firewall.rules
+security_lab@securitylab:~/basic-packet-filtering-firewall$ nano .gitignore
+security_lab@securitylab:~/basic-packet-filtering-firewall$ nano README.md
+security_lab@securitylab:~/basic-packet-filtering-firewall$ chmod +x firewall-setup.sh test-firewall.sh
+security_lab@securitylab:~/basic-packet-filtering-firewall$ ls -l
+total 20
+-rw-rw-r-- 1 security_lab security_lab  395 Jan 16 11:07 firewall.rules
+-rwxrwxr-x 1 security_lab security_lab 1235 Jan 16 11:07 firewall-setup.sh
+-rw-rw-r-- 1 security_lab security_lab  367 Jan 16 11:07 README.md
+drwxrwxr-x 2 security_lab security_lab 4096 Jan 16 11:06 screenshots
+-rwxrwxr-x 1 security_lab security_lab  332 Jan 16 11:07 test-firewall.sh
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo ./firewall-setup.sh
+[+] Flushing existing iptables rules...
+[+] Setting default policies to DROP...
+[+] Allowing loopback traffic...
+[+] Allowing established and related connections...
+[+] Allowing SSH (22)...
+[+] Allowing HTTP (80)...
+[+] Allowing HTTPS (443)...
+[+] Blocking FTP (21) and Telnet (23)...
+[+] Logging dropped packets...
+[+] Firewall rules applied successfully.
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo iptables -L -n -v
+Chain INPUT (policy DROP 13 packets, 1444 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+    4   344 ACCEPT     0    --  lo     *       0.0.0.0/0            0.0.0.0/0
+  169 15676 ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+    0     0 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22 ctstate NEW
+    0     0 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80 ctstate NEW
+    0     0 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:443 ctstate NEW
+    0     0 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:21
+    0     0 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:23
+    0     0 LOG        0    --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "IPTABLES-DROPPED: "
+
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+
+Chain OUTPUT (policy ACCEPT 172 packets, 16784 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo ./test-firewall.sh
+[+] Scanning allowed ports...
+./test-firewall.sh: line 7: nmap: command not found
+[+] Scanning blocked ports...
+./test-firewall.sh: line 10: nmap: command not found
+[+] Testing Telnet port with netcat...
+nc: connect to 127.0.0.1 port 23 (tcp) failed: Connection refused
+Telnet blocked as expected
+[+] Firewall testing completed.
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo apt update
+sudo apt install nmap netcat-openbsd -y
+Get:1 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:2 http://security.ubuntu.com/ubuntu noble-security/main amd64 Components [21.5 kB]
+Get:3 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Components [212 B]
+Get:4 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Components [71.4 kB]
+Get:5 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Components [212 B]
+Hit:6 http://in.archive.ubuntu.com/ubuntu noble InRelease
+Get:7 http://in.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:8 http://in.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:9 http://in.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1,694 kB]
+Get:10 http://in.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [313 kB]
+Get:11 http://in.archive.ubuntu.com/ubuntu noble-updates/main amd64 Components [175 kB]
+Get:12 http://in.archive.ubuntu.com/ubuntu noble-updates/main amd64 c-n-f Metadata [15.9 kB]
+Get:13 http://in.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Components [212 B]
+Get:14 http://in.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1,512 kB]
+Get:15 http://in.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Components [377 kB]
+Get:16 http://in.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Components [940 B]
+Get:17 http://in.archive.ubuntu.com/ubuntu noble-backports/main amd64 Components [7,304 B]
+Get:18 http://in.archive.ubuntu.com/ubuntu noble-backports/restricted amd64 Components [216 B]
+Get:19 http://in.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Components [10.5 kB]
+Get:20 http://in.archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Components [212 B]
+Fetched 4,578 kB in 18s (255 kB/s)
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+57 packages can be upgraded. Run 'apt list --upgradable' to see them.
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+netcat-openbsd is already the newest version (1.226-1ubuntu2).
+netcat-openbsd set to manually installed.
+The following additional packages will be installed:
+  libblas3 liblinear4 liblua5.4-0 libssh2-1t64 nmap-common
+Suggested packages:
+  liblinear-tools liblinear-dev ncat ndiff zenmap
+The following NEW packages will be installed:
+  libblas3 liblinear4 liblua5.4-0 libssh2-1t64 nmap nmap-common
+0 upgraded, 6 newly installed, 0 to remove and 57 not upgraded.
+Need to get 6,452 kB of archives.
+After this operation, 28.0 MB of additional disk space will be used.
+Get:1 http://in.archive.ubuntu.com/ubuntu noble-updates/main amd64 libblas3 amd64 3.12.0-3build1.1 [238 kB]
+Get:2 http://in.archive.ubuntu.com/ubuntu noble/universe amd64 liblinear4 amd64 2.3.0+dfsg-5build1 [42.3 kB]
+Get:3 http://in.archive.ubuntu.com/ubuntu noble/main amd64 liblua5.4-0 amd64 5.4.6-3build2 [166 kB]
+Get:4 http://in.archive.ubuntu.com/ubuntu noble/main amd64 libssh2-1t64 amd64 1.11.0-4.1build2 [120 kB]
+Get:5 http://in.archive.ubuntu.com/ubuntu noble/universe amd64 nmap-common all 7.94+git20230807.3be01efb1+dfsg-3build2 [4,192 kB]
+Get:6 http://in.archive.ubuntu.com/ubuntu noble/universe amd64 nmap amd64 7.94+git20230807.3be01efb1+dfsg-3build2 [1,694 kB]
+Fetched 6,452 kB in 10s (623 kB/s)
+Selecting previously unselected package libblas3:amd64.
+(Reading database ... 87424 files and directories currently installed.)
+Preparing to unpack .../0-libblas3_3.12.0-3build1.1_amd64.deb ...
+Unpacking libblas3:amd64 (3.12.0-3build1.1) ...
+Selecting previously unselected package liblinear4:amd64.
+Preparing to unpack .../1-liblinear4_2.3.0+dfsg-5build1_amd64.deb ...
+Unpacking liblinear4:amd64 (2.3.0+dfsg-5build1) ...
+Selecting previously unselected package liblua5.4-0:amd64.
+Preparing to unpack .../2-liblua5.4-0_5.4.6-3build2_amd64.deb ...
+Unpacking liblua5.4-0:amd64 (5.4.6-3build2) ...
+Selecting previously unselected package libssh2-1t64:amd64.
+Preparing to unpack .../3-libssh2-1t64_1.11.0-4.1build2_amd64.deb ...
+Unpacking libssh2-1t64:amd64 (1.11.0-4.1build2) ...
+Selecting previously unselected package nmap-common.
+Preparing to unpack .../4-nmap-common_7.94+git20230807.3be01efb1+dfsg-3build2_all.deb ...
+Unpacking nmap-common (7.94+git20230807.3be01efb1+dfsg-3build2) ...
+Selecting previously unselected package nmap.
+Preparing to unpack .../5-nmap_7.94+git20230807.3be01efb1+dfsg-3build2_amd64.deb ...
+Unpacking nmap (7.94+git20230807.3be01efb1+dfsg-3build2) ...
+Setting up libblas3:amd64 (3.12.0-3build1.1) ...
+update-alternatives: using /usr/lib/x86_64-linux-gnu/blas/libblas.so.3 to provide /usr/lib/x86_64-linux-gnu/libblas.so.3 (libblas.so.3-x86_64-linux-gnu) in auto mode
+Setting up nmap-common (7.94+git20230807.3be01efb1+dfsg-3build2) ...
+Setting up liblua5.4-0:amd64 (5.4.6-3build2) ...
+Setting up libssh2-1t64:amd64 (1.11.0-4.1build2) ...
+Setting up liblinear4:amd64 (2.3.0+dfsg-5build1) ...
+Setting up nmap (7.94+git20230807.3be01efb1+dfsg-3build2) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.6) ...
+Scanning processes...
+Scanning linux images...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo ./test-firewall.sh
+[+] Scanning allowed ports...
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-01-16 11:12 UTC
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.00011s latency).
+
+PORT    STATE  SERVICE
+22/tcp  open   ssh
+80/tcp  closed http
+443/tcp closed https
+
+Nmap done: 1 IP address (1 host up) scanned in 0.33 seconds
+[+] Scanning blocked ports...
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-01-16 11:12 UTC
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.000035s latency).
+
+PORT     STATE  SERVICE
+21/tcp   closed ftp
+23/tcp   closed telnet
+25/tcp   closed smtp
+3306/tcp closed mysql
+
+Nmap done: 1 IP address (1 host up) scanned in 0.10 seconds
+[+] Testing Telnet port with netcat...
+nc: connect to 127.0.0.1 port 23 (tcp) failed: Connection refused
+Telnet blocked as expected
+[+] Firewall testing completed.
+security_lab@securitylab:~/basic-packet-filtering-firewall$ nmap -Pn -p 22,80,443,21,23 10.72.65.100
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-01-16 11:15 UTC
+Nmap scan report for securitylab (10.72.65.100)
+Host is up (0.0021s latency).
+
+PORT    STATE  SERVICE
+21/tcp  closed ftp
+22/tcp  open   ssh
+23/tcp  closed telnet
+80/tcp  closed http
+443/tcp closed https
+
+Nmap done: 1 IP address (1 host up) scanned in 0.14 seconds
+security_lab@securitylab:~/basic-packet-filtering-firewall$

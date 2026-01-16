@@ -1,0 +1,82 @@
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo iptables -L -n -v
+Chain INPUT (policy DROP 35 packets, 3215 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+   98 10229 ACCEPT     0    --  lo     *       0.0.0.0/0            0.0.0.0/0
+ 5443 7072K ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+    0     0 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22 ctstate NEW
+    0     0 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80 ctstate NEW
+    0     0 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:443 ctstate NEW
+    0     0 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:21
+    0     0 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:23
+   22  1771 LOG        0    --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "IPTABLES-DROPPED: "
+
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+
+Chain OUTPUT (policy ACCEPT 3701 packets, 358K bytes)
+ pkts bytes target     prot opt in     out     source               destination
+security_lab@securitylab:~/basic-packet-filtering-firewall$ nmap -Pn -p 22,80,443,21,23 10.72.65.100
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-01-16 11:16 UTC
+Nmap scan report for securitylab (10.72.65.100)
+Host is up (0.0016s latency).
+
+PORT    STATE  SERVICE
+21/tcp  closed ftp
+22/tcp  open   ssh
+23/tcp  closed telnet
+80/tcp  closed http
+443/tcp closed https
+
+Nmap done: 1 IP address (1 host up) scanned in 0.11 seconds
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo ./test-firewall.sh
+[+] Scanning allowed ports...
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-01-16 11:16 UTC
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.00012s latency).
+
+PORT    STATE  SERVICE
+22/tcp  open   ssh
+80/tcp  closed http
+443/tcp closed https
+
+Nmap done: 1 IP address (1 host up) scanned in 0.10 seconds
+[+] Scanning blocked ports...
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-01-16 11:16 UTC
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.000042s latency).
+
+PORT     STATE  SERVICE
+21/tcp   closed ftp
+23/tcp   closed telnet
+25/tcp   closed smtp
+3306/tcp closed mysql
+
+Nmap done: 1 IP address (1 host up) scanned in 0.09 seconds
+[+] Testing Telnet port with netcat...
+nc: connect to 127.0.0.1 port 23 (tcp) failed: Connection refused
+Telnet blocked as expected
+[+] Firewall testing completed.
+security_lab@securitylab:~/basic-packet-filtering-firewall$ sudo dmesg | grep IPTABLES
+[ 1317.722700] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26275 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1367.746179] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26276 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1405.391746] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=0.0.0.0 DST=255.255.255.255 LEN=358 TOS=0x00 PREC=0x00 TTL=128 ID=20891 PROTO=UDP SPT=68 DPT=67 LEN=338
+[ 1408.853710] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23448 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1408.853729] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23449 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1408.853872] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23450 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1409.601980] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23451 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1409.618405] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23452 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1409.618423] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23453 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1410.376557] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23454 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1410.376574] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23455 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1410.376884] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23456 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1411.104519] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23457 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1411.104536] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23458 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1411.104545] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=10.72.65.255 LEN=96 TOS=0x00 PREC=0x00 TTL=128 ID=23459 PROTO=UDP SPT=137 DPT=137 LEN=76
+[ 1417.768703] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26277 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1467.792186] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26278 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1517.814334] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26279 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1567.845413] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26280 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1617.869628] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26281 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1667.888782] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26282 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1717.912863] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26283 PROTO=UDP SPT=35623 DPT=35622 LEN=9
+[ 1767.989718] IPTABLES-DROPPED: IN=enp0s3 OUT= MAC=ff:ff:ff:ff:ff:ff:f0:d5:bf:68:30:c1:08:00 SRC=10.72.65.221 DST=255.255.255.255 LEN=29 TOS=0x00 PREC=0x00 TTL=128 ID=26284 PROTO=UDP SPT=35623 DPT=35622 LEN=9
